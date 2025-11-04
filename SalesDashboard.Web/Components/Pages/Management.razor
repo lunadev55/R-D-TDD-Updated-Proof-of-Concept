@@ -1,0 +1,228 @@
+@page "/management"
+@inject IManagementDashboardService ManagementService
+@rendermode InteractiveServer
+
+<PageTitle>Management Dashboard - APR 19 YTD</PageTitle>
+
+@if (isLoading)
+{
+    <div class="loading-overlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading management dashboard...</p>
+    </div>
+}
+else if (dashboardData != null)
+{
+    <div class="management-dashboard">
+        <h2 class="dashboard-title">Management Dashboard - APR 19 YTD</h2>
+        
+        <!-- Summary Metrics -->
+        <div class="summary-metrics">
+            <div class="metric-card">
+                <h4>Total</h4>
+                <div class="metric-value">@dashboardData.TotalExtSalesYTD.ToString("C0")</div>
+                <div class="metric-growth @(dashboardData.TotalGrowthPercentage >= 0 ? "positive" : "negative")">
+                    @dashboardData.TotalGrowthPercentage.ToString("F1")%
+                </div>
+            </div>
+        </div>
+
+        <!-- Region Analysis with Chart and Table -->
+        <div class="analysis-section region-section">
+            <h3 class="section-title">Region Analysis</h3>
+            <div class="region-layout">
+                <!-- Region Chart -->
+                <div class="region-chart">
+                    @{
+                        var maxSales = dashboardData.RegionAnalysis.Any() ? dashboardData.RegionAnalysis.Max(r => r.ExtSalesYTD) : 1;
+                    }
+                    @foreach (var region in dashboardData.RegionAnalysis.OrderByDescending(r => r.ExtSalesYTD))
+                    {
+                        var barWidth = maxSales > 0 ? (double)(region.ExtSalesYTD / maxSales * 100) : 0;
+                        var barColor = region.Name switch
+                        {
+                            "Northeast Nigel" => "#5B9BD5",
+                            "Southeast Nigel" => "#ED7D31",
+                            "South Central Nigel" => "#A5A5A5",
+                            "Mideast Nigel" => "#FFC000",
+                            _ => "#70AD47"
+                        };
+                        
+                        <div class="region-bar-row">
+                            <span class="region-label">@region.Name.Replace(" Nigel", "")</span>
+                            <div class="region-bar-container">
+                                <div class="region-bar" style="width: @(barWidth)%; background-color: @barColor;">
+                                    <span class="region-bar-label">@region.ExtSalesYTD.ToString("C0")</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Region Table -->
+                <RadzenDataGrid Data="@dashboardData.RegionAnalysis" 
+                               TItem="RegionAnalysisDto" 
+                               AllowSorting="true"
+                               class="analysis-grid region-grid">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="RegionAnalysisDto" Property="Name" Title="Region" Width="200px"/>
+                        <RadzenDataGridColumn TItem="RegionAnalysisDto" Property="ExtSalesYTD" Title="Ext Sales YTD" FormatString="{0:C0}" Width="150px"/>
+                        <RadzenDataGridColumn TItem="RegionAnalysisDto" Property="ExtSalesPYTD" Title="Ext Sales PYTD" FormatString="{0:C0}" Width="150px"/>
+                        <RadzenDataGridColumn TItem="RegionAnalysisDto" Property="GrowthPercentage" Title="$ Growth" Width="120px">
+                            <Template Context="data">
+                                <span class="growth-badge @(data.GrowthPercentage >= 0 ? "positive" : "negative")">
+                                    @data.GrowthPercentage.ToString("F1")%
+                                </span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="RegionAnalysisDto" Property="DistributorCount" Title="Distributors" Width="120px"/>
+                    </Columns>
+                </RadzenDataGrid>
+            </div>
+        </div>
+
+        <!-- Distributor Analysis -->
+        <div class="analysis-section">
+            <h3 class="section-title">Distributor Analysis</h3>
+            <RadzenDataGrid Data="@dashboardData.DistributorAnalysis" 
+                           TItem="DistributorAnalysisDto" 
+                           AllowSorting="true" 
+                           AllowFiltering="true"
+                           FilterMode="FilterMode.Simple"
+                           PageSize="10"
+                           AllowPaging="true"
+                           class="analysis-grid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="DistributorAnalysisDto" Property="Name" Title="Distributor" />
+                    <RadzenDataGridColumn TItem="DistributorAnalysisDto" Property="RegionName" Title="Region" />
+                    <RadzenDataGridColumn TItem="DistributorAnalysisDto" Property="ExtSalesYTD" Title="Ext Sales YTD" FormatString="{0:C0}" />
+                    <RadzenDataGridColumn TItem="DistributorAnalysisDto" Property="ExtSalesPYTD" Title="Ext Sales PYTD" FormatString="{0:C0}" />
+                    <RadzenDataGridColumn TItem="DistributorAnalysisDto" Property="GrowthPercentage" Title="$ Growth">
+                        <Template Context="data">
+                            <span class="@(data.GrowthPercentage >= 0 ? "text-success" : "text-danger")">
+                                @data.GrowthPercentage.ToString("F1")%
+                            </span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+
+        <!-- Category Analysis with Treemap -->
+        <div class="analysis-section category-section">
+            <h3 class="section-title">Category Analysis</h3>
+                <div class="category-treemap">
+                    @foreach (var category in dashboardData.CategoryAnalysis.Take(10))
+                    {
+                        var percentage = dashboardData.CategoryAnalysis.Sum(c => c.ExtSalesYTD) > 0 
+                            ? (double)(category.ExtSalesYTD / dashboardData.CategoryAnalysis.Sum(c => c.ExtSalesYTD) * 100) 
+                            : 0;
+                        var colorClass = category.GrowthPercentage >= 50 ? "growth-high" 
+                                       : category.GrowthPercentage >= 10 ? "growth-medium" 
+                                       : category.GrowthPercentage >= 0 ? "growth-low" 
+                                       : "growth-negative";
+                        
+                        <div class="treemap-item @colorClass" style="flex: @percentage">
+                            <div class="treemap-content">
+                                <strong>@category.Name</strong>
+                                <div>@category.ExtSalesYTD.ToString("C0")</div>
+                                <div class="treemap-growth">@category.GrowthPercentage.ToString("F1")%</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <!-- Category Legend -->
+                <div class="category-legend">
+                    <h5>Percentage of $ Growth</h5>
+                    <div class="legend-items">
+                        <div class="legend-item"><span class="legend-color growth-high"></span> 50% - 70%</div>
+                        <div class="legend-item"><span class="legend-color growth-medium"></span> 10% - 30%</div>
+                        <div class="legend-item"><span class="legend-color growth-low"></span> 0% - 10%</div>
+                        <div class="legend-item"><span class="legend-color growth-negative"></span> Negative</div>
+                    </div>
+                </div>
+
+                <!-- Category Table -->
+                <RadzenDataGrid Data="@dashboardData.CategoryAnalysis" 
+                               TItem="CategoryAnalysisDto" 
+                               AllowSorting="true"
+                               PageSize="10"
+                               AllowPaging="true"
+                               class="analysis-grid mt-3">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="CategoryAnalysisDto" Property="Name" Title="Category" />
+                        <RadzenDataGridColumn TItem="CategoryAnalysisDto" Property="ExtSalesYTD" Title="Ext Sales YTD" FormatString="{0:C0}" />
+                        <RadzenDataGridColumn TItem="CategoryAnalysisDto" Property="ExtSalesPYTD" Title="Ext Sales PYTD" FormatString="{0:C0}" />
+                        <RadzenDataGridColumn TItem="CategoryAnalysisDto" Property="GrowthPercentage" Title="$ Growth">
+                            <Template Context="data">
+                                <span class="@(data.GrowthPercentage >= 0 ? "text-success" : "text-danger")">
+                                    @data.GrowthPercentage.ToString("F1")%
+                                </span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+        </div>
+
+        <!-- Customer Analysis -->
+        <div class="analysis-section customer-section">
+            <h3 class="section-title">Customer Analysis</h3>
+                <RadzenDataGrid Data="@dashboardData.CustomerAnalysis" 
+                               TItem="CustomerAnalysisDto" 
+                               AllowSorting="true" 
+                               AllowFiltering="true"
+                               FilterMode="FilterMode.Simple"
+                               PageSize="10"
+                               AllowPaging="true"
+                               class="analysis-grid">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="Name" Title="Customer" />
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="City" Title="City" />
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="State" Title="State" />
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="ExtSalesYTD" Title="Ext Sales YTD" FormatString="{0:C0}" />
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="ExtSalesPYTD" Title="Ext Sales PYTD" FormatString="{0:C0}" />
+                        <RadzenDataGridColumn TItem="CustomerAnalysisDto" Property="GrowthPercentage" Title="$ Growth">
+                            <Template Context="data">
+                                <span class="@(data.GrowthPercentage >= 0 ? "text-success" : "text-danger")">
+                                    @data.GrowthPercentage.ToString("F1")%
+                                </span>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+        </div>
+    </div>
+}
+else
+{
+    <div class="error-container">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p>Unable to load management dashboard data. Please try refreshing the page.</p>
+    </div>
+}
+
+@code {
+    private ManagementDashboardDto? dashboardData;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            dashboardData = await ManagementService.GetManagementDashboardAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading management dashboard: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+}
+

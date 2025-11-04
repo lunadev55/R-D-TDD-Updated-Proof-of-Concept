@@ -1,0 +1,222 @@
+@page "/"
+@using SalesDashboard.Application.Services
+@using SalesDashboard.Application.DTOs
+@inject IDashboardService DashboardService
+@rendermode InteractiveServer
+
+<PageTitle>Sales Dashboard</PageTitle>
+
+@if (isLoading)
+{
+    <div class="loading-overlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading dashboard data...</p>
+    </div>
+}
+else if (dashboardData != null)
+{
+    <div class="agdata-dashboard">
+        <!-- Left Sidebar -->
+        <div class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <div class="filter-group">
+                    <label>Market Year</label>
+                    <select class="filter-select">
+                        <option>2024</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Calendar Year</label>
+                    <select class="filter-select">
+                        <option>2024</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Statistics</label>
+                    <select class="filter-select">
+                        <option>All</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Distributors</label>
+                    <select class="filter-select">
+                        <option>All</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Top Customer Opportunities</h3>
+                <div class="opportunities-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Retailer</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th class="text-right">CYTD Sales</th>
+                                <th class="text-right">PYTD Sales</th>
+                                <th class="text-right">Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (topCustomers != null)
+                            {
+                                @foreach (var customer in topCustomers.Take(10))
+                                {
+                                    var difference = customer.TotalRevenue * 0.15m; // Mock difference
+                                    var pytdSales = customer.TotalRevenue - difference;
+                                    <tr>
+                                        <td>@customer.Name</td>
+                                        <td>@customer.City</td>
+                                        <td>@customer.State</td>
+                                        <td class="text-right">@customer.TotalRevenue.ToString("C0")</td>
+                                        <td class="text-right">@pytdSales.ToString("C0")</td>
+                                        <td class="text-right positive">@difference.ToString("C0")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <!-- Top Metrics -->
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <div class="metric-label">Total Sales CYTD</div>
+                    <div class="metric-value">@dashboardData.TotalRevenue.ToString("C0")</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">CYTD Sales Growth</div>
+                    <div class="metric-growth">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>@dashboardData.RevenueGrowth.ToString("F0")%</span>
+                    </div>
+                    <div class="metric-subvalue">@((dashboardData.TotalRevenue * dashboardData.RevenueGrowth / 100).ToString("C0"))</div>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="map-section">
+                <div class="section-header">
+                    <h3>Sales Rep</h3>
+                    <div class="map-legend">
+                        <span><span class="legend-dot red"></span> Sales: Open</span>
+                        <span><span class="legend-dot green"></span> Sales: Closed</span>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <!-- Static Map Placeholder -->
+                    <div class="map-placeholder">
+                        <svg viewBox="0 0 800 400" class="us-map">
+                            <!-- Simple US map outline -->
+                            <rect width="800" height="400" fill="#e8f4f8"/>
+                            <text x="400" y="200" text-anchor="middle" font-size="20" fill="#666">Sales Territory Map</text>
+                            @if (topCustomers != null)
+                            {
+                                @for (int i = 0; i < Math.Min(30, topCustomers.Count()); i++)
+                                {
+                                    var x = Random.Shared.Next(100, 700);
+                                    var y = Random.Shared.Next(50, 350);
+                                    var isOpen = i % 3 == 0;
+                                    <circle cx="@x" cy="@y" r="5" fill="@(isOpen ? "#dc3545" : "#28a745")" opacity="0.7"/>
+                                }
+                            }
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-row">
+                <!-- Top Products Chart -->
+                <div class="chart-box">
+                    <h4>Top Products</h4>
+                    <div class="bar-chart">
+                        @if (topProducts != null)
+                        {
+                            var maxRevenue = topProducts.Any() ? topProducts.Max(p => p.TotalRevenue) : 1;
+                            @foreach (var product in topProducts.Take(6))
+                            {
+                                var percentage = (double)(product.TotalRevenue / maxRevenue * 100);
+                                <div class="bar-item">
+                                    <div class="bar-label">@product.Name</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: @percentage%"></div>
+                                    </div>
+                                    <div class="bar-value">@product.TotalRevenue.ToString("C0")</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Top Customer Opportunities Chart -->
+                <div class="chart-box">
+                    <h4>Top Customer Opportunities</h4>
+                    <div class="bar-chart-grouped">
+                        @if (topCustomers != null)
+                        {
+                            var maxRevenue = topCustomers.Any() ? topCustomers.Max(c => c.TotalRevenue) : 1;
+                            @foreach (var customer in topCustomers.Take(6))
+                            {
+                                var cytdPercentage = (double)(customer.TotalRevenue / maxRevenue * 100);
+                                var pytdPercentage = cytdPercentage * 0.85; // Mock PYTD as 85% of CYTD
+                                <div class="bar-group">
+                                    <div class="bar-label-small">@customer.Name.Split(' ')[0]</div>
+                                    <div class="bar-pair">
+                                        <div class="bar-vertical cytd" style="height: @cytdPercentage%" title="CYTD: @customer.TotalRevenue.ToString("C0")"></div>
+                                        <div class="bar-vertical pytd" style="height: @pytdPercentage%" title="PYTD"></div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="chart-legend">
+                        <span><span class="legend-box cytd-color"></span> CYTD Sales</span>
+                        <span><span class="legend-box pytd-color"></span> PYTD Sales</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="error-container">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p>Unable to load dashboard data. Please try refreshing the page.</p>
+    </div>
+}
+
+@code {
+    private DashboardSummaryDto? dashboardData;
+    private IEnumerable<CustomerDto>? topCustomers;
+    private IEnumerable<ProductDto>? topProducts;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            dashboardData = await DashboardService.GetDashboardSummaryAsync();
+            topCustomers = await DashboardService.GetTopCustomersAsync(5);
+            topProducts = await DashboardService.GetTopProductsAsync(5);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading dashboard data: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+}

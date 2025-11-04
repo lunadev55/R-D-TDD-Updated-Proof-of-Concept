@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+
+<div class="page-no-sidebar">
+    <main class="main-full-width">
+        <div class="top-row-agdata">
+            <div class="dashboard-title-bar">
+                <span class="dashboard-brand">Sales Dashboard - Smith, Suzy</span>
+                <div class="dashboard-tabs">
+                    <a href="/" class="tab-link active">Summary</a>
+                    <a href="/customers" class="tab-link">Search</a>
+                </div>
+            </div>
+        </div>
+
+        <article class="content-agdata">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

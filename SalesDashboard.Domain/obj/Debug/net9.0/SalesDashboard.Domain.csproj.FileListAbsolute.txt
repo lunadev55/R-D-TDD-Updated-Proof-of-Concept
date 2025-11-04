@@ -1,0 +1,11 @@
+C:\SalesDashboard\SalesDashboard.Domain\bin\Debug\net9.0\SalesDashboard.Domain.deps.json
+C:\SalesDashboard\SalesDashboard.Domain\bin\Debug\net9.0\SalesDashboard.Domain.dll
+C:\SalesDashboard\SalesDashboard.Domain\bin\Debug\net9.0\SalesDashboard.Domain.pdb
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.AssemblyInfoInputs.cache
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.AssemblyInfo.cs
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.csproj.CoreCompileInputs.cache
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.dll
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\refint\SalesDashboard.Domain.dll
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\SalesDashboard.Domain.pdb
+C:\SalesDashboard\SalesDashboard.Domain\obj\Debug\net9.0\ref\SalesDashboard.Domain.dll

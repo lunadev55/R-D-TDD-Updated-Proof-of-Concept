@@ -1,0 +1,15 @@
+C:\SalesDashboard\SalesDashboard.Application\bin\Debug\net9.0\SalesDashboard.Application.deps.json
+C:\SalesDashboard\SalesDashboard.Application\bin\Debug\net9.0\SalesDashboard.Application.dll
+C:\SalesDashboard\SalesDashboard.Application\bin\Debug\net9.0\SalesDashboard.Application.pdb
+C:\SalesDashboard\SalesDashboard.Application\bin\Debug\net9.0\SalesDashboard.Domain.dll
+C:\SalesDashboard\SalesDashboard.Application\bin\Debug\net9.0\SalesDashboard.Domain.pdb
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.csproj.AssemblyReference.cache
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.AssemblyInfoInputs.cache
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.AssemblyInfo.cs
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.csproj.CoreCompileInputs.cache
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDas.B95CB915.Up2Date
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.dll
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\refint\SalesDashboard.Application.dll
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\SalesDashboard.Application.pdb
+C:\SalesDashboard\SalesDashboard.Application\obj\Debug\net9.0\ref\SalesDashboard.Application.dll
